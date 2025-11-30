@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ lesson }} — Python Course</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.14/ace.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/vs2015.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>Python Course — Lesson</h1>
+      <a class="back" href="/">Back to Lessons</a>
+    </div>
+    <div class="lesson-card">
+      <div class="lesson-main">
+        <div class="lesson-content">{{ content|safe }}</div>
+        <div class="editor-area">
+          <div id="editor"># Type code here and press Run</div>
+        </div>
+        <div class="controls">
+          <button id="runBtn" class="btn">Run</button>
+          <button id="checkBtn" class="btn">Check</button>
+          <button id="retryBtn" class="btn">Try again</button>
+          <button id="hintBtn" class="btn">Hint</button>
+          <div id="loading" class="loader hidden" aria-hidden="true"></div>
+        </div>
+        <div id="out" class="example"></div>
+      </div>
+      <aside class="lesson-side">
+        <h3>Example file</h3>
+        {% if example_file %}
+          <div class="example-wrap">
+            <button id="runExampleBtn" class="btn">Launch Example</button>
+            <span class="small"> {{ example_file }}</span>
+            <button id="loadExample" class="btn">Load into editor</button>
+          </div>
+        {% else %}
+          <p>No example provided for this lesson yet.</p>
+        {% endif %}
+        <div class="progress">
+          <label>Progress</label>
+          <div class="progress-bar"><div id="progressFill" style="width: 0%"></div></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // highlight any markdown code blocks inside lesson content
+    document.addEventListener('DOMContentLoaded', () => { hljs.highlightAll(); });
+    const editor = ace.edit("editor");
+    editor.setTheme("ace/theme/monokai");
+    editor.session.setMode("ace/mode/python");
+    editor.setOptions({fontSize: '14px', useSoftTabs: true, wrap: true});
+
+    const lessonId = '{{ lesson }}';
+    function setLoading(on){
+      document.getElementById('loading').classList.toggle('hidden', !on);
+    }
+
+    document.getElementById('runBtn').addEventListener('click', async () => {
+      setLoading(true);
+      const code = editor.getValue();
+      const resp = await fetch('/run_code', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code})});
+      const data = await resp.json();
+      setLoading(false);
+      document.getElementById('out').innerText = data.ok ? data.stdout || data.stderr : data.error;
+    });
+
+    document.getElementById('checkBtn').addEventListener('click', async () => {
+      setLoading(true);
+      const code = editor.getValue();
+      const resp = await fetch('/check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code, lesson: '{{ lesson }}'})});
+      const data = await resp.json();
+      setLoading(false);
+      const contentEl = document.querySelector('.lesson-content');
+      contentEl.style.border = '';
+      if(data.ok){
+        // Mark lesson as completed in browser storage
+        const completedKey = 'pc:completed';
+        const cur = new Set(JSON.parse(localStorage.getItem(completedKey) || '[]'));
+        cur.add(lessonId);
+        localStorage.setItem(completedKey, JSON.stringify([...cur]));
+        // update any UI
+        try { document.querySelector(`.card[data-lesson="${lessonId}"]`).classList.add('done'); } catch(e){}
+        document.getElementById('out').innerHTML = '<strong class="ok">PASS</strong>\n' + (data.stdout || '') + (data.stderr ? ('\n' + data.stderr) : '');
+        // Update progress bar
+        document.getElementById('progressFill').style.width = '100%';
+        // subtle animation and highlight
+        contentEl.classList.add('highlight-animate');
+        setTimeout(()=>contentEl.classList.remove('highlight-animate'), 1400);
+      } else {
+        document.getElementById('out').innerHTML = '<strong class="err">FAIL</strong>\n' + (data.stdout || '') + (data.stderr || '') + '\n' + (data.error || '');
+        contentEl.classList.add('highlight-animate');
+        contentEl.style.border = '2px solid #FFC0C0';
+        // scroll to 'Explanation' if present
+        const explanationHeader = Array.from(contentEl.querySelectorAll('h1,h2,h3')).find(h => /explanation/i.test(h.innerText));
+        if(explanationHeader){ explanationHeader.scrollIntoView({behavior:'smooth', block:'center'}); } else { contentEl.scrollIntoView({behavior: 'smooth', block: 'center'}); }
+      }
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      const el = document.querySelector('.lesson-content');
+      el.classList.add('highlight-animate');
+      el.scrollIntoView({behavior: 'smooth', block: 'center'});
+      setTimeout(()=>el.classList.remove('highlight-animate'), 1400);
+    });
+
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      document.getElementById('out').innerText = '';
+      editor.focus();
+    });
+
+    {% if example_file %}
+    document.getElementById('loadExample').addEventListener('click', async () => {
+      setLoading(true);
+      const resp = await fetch('/example_src/{{ example_file }}');
+      const txt = await resp.text();
+      editor.setValue(txt, -1);
+      setLoading(false);
+    });
+    document.getElementById('runExampleBtn').addEventListener('click', async () => {
+      setLoading(true);
+      const resp = await fetch('/run_example?ex={{ example_file }}');
+      const data = await resp.json();
+      setLoading(false);
+      if(!data.ok){
+        document.getElementById('out').innerText = 'Error: ' + (data.error || JSON.stringify(data));
+      } else {
+        document.getElementById('out').innerText = 'Exit code ' + data.returncode + '\n' + data.stdout + '\n' + data.stderr;
+      }
+    });
+    {% endif %}
+  </script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+.body, body { font-family: Inter, Arial, sans-serif; margin: 12px; animation: fadeIn 0.35s ease both; }
+.topbar{ display:flex; justify-content:space-between; align-items:center; }
+.topbar .back{ font-size: 0.9rem; color: #555; }
+.grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+.card{ background:#fff; border-radius:10px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); padding: 12px; transition: transform 160ms ease, box-shadow 160ms ease; }
+.card:hover{ transform: translateY(-6px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+.card-title{ font-weight:700; color:#222; }
+.card-link{ display:inline-block; margin-top:8px; background:#2176ff; color:#fff; padding:6px 10px; border-radius:6px; text-decoration:none; }
+.card .card-actions { display:flex; gap:8px; align-items:center; }
+.card .mark-done{ background:#e9f9ee; color:#1E7D34; border-radius:6px; padding:4px 6px; border: none; }
+.card.done{ outline: 3px solid rgba(40,200,100,0.18); }
+
+.lesson-card{ display:flex; gap:12px; align-items:stretch; margin-top: 12px; }
+.lesson-main{ flex:2; }
+.lesson-side{ flex: 1; background: #fcfcff; padding:12px; border-radius:10px; box-shadow: 0 3px 8px rgba(0,0,0,0.04); }
+.lesson-content{ padding:8px; border-radius:6px; background: #fff; min-height: 80px; }
+.editor-area{ margin-top: 10px; height: 300px; border-radius:8px; overflow:hidden; border:1px solid #EEE; }
+.controls{ margin-top:8px; display:flex; gap:8px; align-items:center; }
+.btn{ background:#00A5FF; color:#fff; border:0; padding:8px 12px; border-radius:8px; cursor:pointer; transition: transform 120ms ease; }
+.btn:hover{ transform:translateY(-3px); }
+.loader{ width:18px; height:18px; border-radius:50%; border:3px solid #eee; border-left-color:#2176ff; animation: spin 1s linear infinite; display:inline-block; }
+.hidden{ display:none; }
+.example{ margin-top: 10px; padding: 10px; background:#fff; border-radius:6px; min-height:80px; }
+.ok{ color: #1E7D34; font-weight:700; }
+.err{ color: #C92A2A; font-weight:700; }
+.highlight-animate{ animation: pulse 1s ease 0s 1; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 rgba(0,0,0,0) } 50% { box-shadow: 0 0 18px rgba(33,118,255,0.2)} 100% { box-shadow: 0 0 0 rgba(0,0,0,0)} }
+.progress{ margin-top:12px; }
+.progress-bar{ height:12px; background:#f0f3f6; border-radius:999px; overflow:hidden; }
+.progress-bar > div{ height:100%; background:#58D68D; transition: width 400ms ease; }
+
+@keyframes spin{ from{ transform: rotate(0deg)} to{transform: rotate(360deg)} }
+
+@keyframes fadeIn{ from{ opacity: 0; transform: translateY(6px);} to{opacity:1; transform: translateY(0);} }
+
+pre { background: #f6f8fa; padding: 10px; }
